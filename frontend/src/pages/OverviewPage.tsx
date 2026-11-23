@@ -8,23 +8,28 @@ export const OverviewPage: React.FC = () => {
   return (
     <div className="space-y-8 pb-12">
       {/* Editorial Header Section */}
-      <div className="pb-2">
-        <h1 className="font-heading font-bold text-2xl text-[#F3F4F6] tracking-tight">
-          Operations Overview
-        </h1>
-        <p className="text-xs text-[#9CA3AF] mt-1 font-sans">
-          Industrial equipment monitoring, continuous sensor telemetry, and maintenance status
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-2">
+        <div>
+          <span className="text-[11px] font-mono uppercase tracking-wider text-blue-700 font-semibold block mb-1">
+            Live Facility Console
+          </span>
+          <h1 className="font-heading font-bold text-3xl text-slate-900 tracking-tight">
+            Equipment Overview
+          </h1>
+          <p className="text-xs text-slate-500 mt-1 font-sans">
+            Monitor machine operating conditions, sensor telemetry, and fleet health
+          </p>
+        </div>
       </div>
 
-      {/* Equipment Fleet Summary Metrics */}
+      {/* Equipment Health & Capacity Metrics */}
       <EquipmentSummary />
 
-      {/* Primary Sensor Monitoring Analytics Workspace */}
+      {/* Primary Feature: Sensor Monitoring Centerpiece */}
       <SensorMonitoring />
 
-      {/* Bottom Grid: Machine Overview and Maintenance/Alerts Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      {/* Bottom Grid: Equipment Table & Maintenance/Alerts Log */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8">
           <EquipmentOverview />
         </div>

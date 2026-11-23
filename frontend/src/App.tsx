@@ -17,12 +17,12 @@ interface PageMeta {
 
 const PAGE_METADATA: Record<NavItemKey, PageMeta> = {
   overview: {
-    title: 'Overview',
-    subtitle: 'Industrial equipment intelligence and monitoring',
+    title: 'Equipment Overview',
+    subtitle: 'Monitor machine operating conditions and fleet status',
   },
   machines: {
-    title: 'Machines',
-    subtitle: 'Equipment registry and physical fleet inventory',
+    title: 'Equipment Fleet',
+    subtitle: 'Machinery registry and facility installation directory',
   },
   analytics: {
     title: 'Sensor Analytics',
@@ -30,23 +30,23 @@ const PAGE_METADATA: Record<NavItemKey, PageMeta> = {
   },
   predictive: {
     title: 'Predictive Maintenance',
-    subtitle: 'Machine learning failure predictions and forecasting',
+    subtitle: 'Machine learning failure prediction and component degradation classification',
   },
   anomaly: {
     title: 'Anomaly Detection',
-    subtitle: 'Multi-dimensional sensor outlier identification',
+    subtitle: 'Unsupervised multi-variable telemetry outlier identification',
   },
   maintenance: {
-    title: 'Maintenance',
-    subtitle: 'Service schedules, technician logs, and work orders',
+    title: 'Maintenance Operations',
+    subtitle: 'Work order management and preventative service schedules',
   },
   alerts: {
-    title: 'Alerts',
-    subtitle: 'Operational alerts and deterministic system rules',
+    title: 'Operational Alerts',
+    subtitle: 'Deterministic rule-based alarms and acknowledgment ledger',
   },
   settings: {
-    title: 'Settings',
-    subtitle: 'System configuration, network topology, and diagnostics',
+    title: 'System Settings',
+    subtitle: 'Runtime environment configuration and service diagnostics',
   },
 }
 

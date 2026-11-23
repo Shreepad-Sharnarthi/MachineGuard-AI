@@ -25,33 +25,34 @@ export const Header: React.FC<HeaderProps> = ({
   }, [])
 
   return (
-    <header className="h-16 px-8 bg-[#090A0C] hairline-b flex items-center justify-between shrink-0 select-none">
+    <header className="h-16 px-8 bg-white border-b border-slate-200 flex items-center justify-between shrink-0 select-none shadow-subtle">
       {/* Editorial Title & Subtitle */}
       <div>
-        <h1 className="font-heading font-semibold text-base text-[#F3F4F6] tracking-tight">
+        <h1 className="font-heading font-bold text-lg text-slate-900 tracking-tight leading-none">
           {title}
         </h1>
-        <p className="text-xs text-[#6B7280] font-sans">
+        <p className="text-xs text-slate-500 font-sans mt-1">
           {subtitle}
         </p>
       </div>
 
-      {/* Right Controls: Compact System Status & UTC Clock */}
-      <div className="flex items-center gap-5">
-        <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#6B7280]">
-          <span className="w-1 h-1 rounded-full bg-[#6B7280]" />
-          <span>{currentTime}</span>
+      {/* Right Controls: Operational Status Badge & Live UTC Clock */}
+      <div className="flex items-center gap-4">
+        {/* UTC Clock */}
+        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs font-mono text-slate-600">
+          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+          <span>{currentTime || 'SYNCING...'}</span>
         </div>
 
-        {/* Compact System Connection Indicator */}
-        <div className="flex items-center gap-2 text-xs font-mono px-2.5 py-1 rounded bg-[#111419] hairline-box">
+        {/* Compact Operational Status Badge */}
+        <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs font-mono">
           <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isOnline ? 'bg-emerald-400' : 'bg-rose-400'
+            className={`w-2 h-2 rounded-full ${
+              isOnline ? 'bg-teal-500' : 'bg-rose-500'
             }`}
           />
-          <span className="text-[#9CA3AF]">
-            {isOnline ? 'System Online' : 'System Offline'}
+          <span className="font-medium text-slate-700">
+            {isOnline ? 'System Nominal' : 'Connection Offline'}
           </span>
         </div>
       </div>

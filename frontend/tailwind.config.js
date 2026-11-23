@@ -4,7 +4,6 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
@@ -13,22 +12,56 @@ export default {
         mono: ['IBM Plex Mono', 'monospace'],
       },
       colors: {
-        brand: {
-          bg: '#090A0C',          // Deep charcoal obsidian
-          sidebar: '#0D0F13',     // Quiet sidebar neutral
-          card: '#111419',        // Clean panel background
-          elevated: '#171B22',    // Nested surface
-          border: 'rgba(255, 255, 255, 0.07)',  // Ultra-subtle hairline
-          'border-subtle': 'rgba(255, 255, 255, 0.04)',
-          accent: '#0EA5E9',      // Precision Sky Blue accent (used sparingly)
-          'accent-dim': 'rgba(14, 165, 233, 0.12)',
-          text: '#F3F4F6',        // High contrast primary text
-          secondary: '#9CA3AF',   // Muted descriptive text
-          tertiary: '#6B7280',    // Subtle metadata / unit labels
+        // Deep Graphite Sidebar
+        sidebar: {
+          bg: '#0F1319',
+          surface: '#171D26',
+          border: 'rgba(255, 255, 255, 0.08)',
+          text: '#F1F5F9',
+          muted: '#8B95A5',
+        },
+        // Warm Off-White / Crisp Workspace
+        workspace: {
+          bg: '#F8FAFC',
+          card: '#FFFFFF',
+          elevated: '#F1F5F9',
+          border: '#E2E8F0',
+          'border-subtle': '#EDF2F7',
+          heading: '#0F172A',
+          body: '#334155',
+          muted: '#64748B',
+          light: '#94A3B8',
+        },
+        // Primary Cobalt Accent
+        cobalt: {
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          500: '#3B82F6',
+          600: '#2563EB',
+          700: '#1D4ED8',
+          800: '#1E40AF',
+        },
+        // Operational Status
+        tealStatus: {
+          50: '#F0FDFA',
+          500: '#14B8A6',
+          600: '#0D9488',
+        },
+        amberStatus: {
+          50: '#FFFBEB',
+          500: '#F59E0B',
+          600: '#D97706',
+        },
+        roseStatus: {
+          50: '#FFF1F2',
+          500: '#F43F5E',
+          600: '#E11D48',
         }
       },
-      letterSpacing: {
-        widest: '0.15em',
+      boxShadow: {
+        'subtle': '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
+        'card': '0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06)',
+        'elevated': '0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05)',
       }
     },
   },

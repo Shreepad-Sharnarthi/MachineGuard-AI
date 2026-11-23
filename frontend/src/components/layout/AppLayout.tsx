@@ -22,8 +22,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   const { isOnline } = useBackendHealth(15000)
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#090A0C] text-[#F3F4F6]">
-      {/* Left Sidebar */}
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F8FAFC] text-slate-800">
+      {/* Deep Graphite Left Sidebar */}
       <Sidebar
         currentNav={currentNav}
         onSelectNav={onSelectNav}
@@ -40,9 +40,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           isOnline={isOnline}
         />
 
-        {/* Spacious, unconstrained main content area */}
-        <main className="flex-1 overflow-y-auto px-8 py-8 bg-[#090A0C]">
-          <div className="max-w-6xl mx-auto space-y-8">
+        {/* Crisp Light Main Workspace */}
+        <main className="flex-1 overflow-y-auto px-8 py-8 bg-[#F8FAFC]">
+          <div className="max-w-7xl mx-auto space-y-8">
             {children}
           </div>
         </main>

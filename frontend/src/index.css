@@ -4,16 +4,16 @@
 
 @layer base {
   body {
-    background-color: #090A0C;
-    color: #F3F4F6;
+    background-color: #F8FAFC;
+    color: #334155;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
-/* Subtle, precision scrollbars */
+/* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -21,27 +21,15 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
+  background: #CBD5E1;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #94A3B8;
 }
 
-/* Crisp technical hairline divider */
-.hairline-b {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.hairline-r {
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.hairline-t {
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.hairline-box {
-  border: 1px solid rgba(255, 255, 255, 0.07);
+/* Precision hairline border helpers */
+.border-subtle {
+  border-color: #E2E8F0;
 }
