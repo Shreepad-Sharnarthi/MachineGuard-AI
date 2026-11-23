@@ -18,7 +18,7 @@ interface PageMeta {
 const PAGE_METADATA: Record<NavItemKey, PageMeta> = {
   overview: {
     title: 'Equipment Overview',
-    subtitle: 'Monitor machine operating conditions and fleet status',
+    subtitle: 'Precision machinery workspace and telemetry command console',
   },
   machines: {
     title: 'Equipment Fleet',
@@ -70,9 +70,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
-  const handleSelectNav = (key: NavItemKey) => {
-    setCurrentNav(key)
-    window.location.hash = key
+  const handleSelectNav = (key: string) => {
+    const validKey = key as NavItemKey
+    if (PAGE_METADATA[validKey]) {
+      setCurrentNav(validKey)
+      window.location.hash = validKey
+    }
   }
 
   const meta = PAGE_METADATA[currentNav]
@@ -80,7 +83,7 @@ export default function App() {
   const renderActivePage = () => {
     switch (currentNav) {
       case 'overview':
-        return <OverviewPage />
+        return <OverviewPage onNavigate={handleSelectNav} />
       case 'machines':
         return <MachinesPage />
       case 'analytics':
@@ -96,14 +99,14 @@ export default function App() {
       case 'settings':
         return <SettingsPage />
       default:
-        return <OverviewPage />
+        return <OverviewPage onNavigate={handleSelectNav} />
     }
   }
 
   return (
     <AppLayout
       currentNav={currentNav}
-      onSelectNav={handleSelectNav}
+      onSelectNav={(key) => handleSelectNav(key)}
       pageTitle={meta.title}
       pageSubtitle={meta.subtitle}
     >
