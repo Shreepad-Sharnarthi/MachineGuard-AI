@@ -1,111 +1,129 @@
-import React from 'react'
-import { Settings as SettingsIcon, Terminal, Server, Shield, ExternalLink } from 'lucide-react'
+import React, { useState } from 'react'
+import { Server, Terminal, Copy, Check, ExternalLink } from 'lucide-react'
 import { useBackendHealth } from '../hooks/useBackendHealth'
 import { API_BASE_URL } from '../services/api'
 
-interface SettingsPageProps {
-  onOpenDiagnostics: () => void
-}
+export const SettingsPage: React.FC = () => {
+  const { data, latencyMs, loading, error, isOnline, refetch } = useBackendHealth()
+  const [copied, setCopied] = useState(false)
 
-export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenDiagnostics }) => {
-  const { data, latencyMs, isOnline } = useBackendHealth()
+  const handleCopyJson = () => {
+    if (data) {
+      navigator.clipboard.writeText(JSON.stringify(data, null, 2))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="bg-[#0F1216] border border-[#21262D] rounded-xl p-6">
-        <div className="flex items-center gap-3 pb-6 border-b border-[#21262D]">
-          <div className="w-10 h-10 rounded-lg bg-[#161B22] border border-[#21262D] flex items-center justify-center text-[#00E5FF]">
-            <SettingsIcon className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="font-heading font-bold text-base text-[#F0F6FC]">
-              Platform System Settings & Infrastructure Map
-            </h3>
-            <p className="text-xs text-[#8B949E] mt-0.5">
-              Runtime environment configuration, network bindings, and diagnostics controls.
-            </p>
-          </div>
-        </div>
+    <div className="space-y-8 pb-12">
+      <div>
+        <h1 className="font-heading font-bold text-2xl text-[#F3F4F6] tracking-tight">
+          System Settings & Diagnostics
+        </h1>
+        <p className="text-xs text-[#9CA3AF] mt-1 font-sans">
+          Application configuration, network topology, and live FastAPI health status
+        </p>
+      </div>
 
-        {/* Configuration Matrix */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-[#161B22] border border-[#21262D] rounded-lg p-4">
-            <h4 className="font-heading font-semibold text-xs text-[#F0F6FC] mb-3 flex items-center gap-2">
-              <Server className="w-4 h-4 text-[#00E5FF]" /> Network Port Allocations
-            </h4>
-            <div className="space-y-2 font-mono text-xs">
-              <div className="flex justify-between py-1 border-b border-[#21262D]">
-                <span className="text-[#8B949E]">React + Vite Frontend:</span>
-                <span className="text-[#00E5FF]">http://localhost:5177</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-[#21262D]">
-                <span className="text-[#8B949E]">FastAPI Backend Core:</span>
-                <span className="text-[#00E5FF]">http://localhost:8002</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-[#21262D]">
-                <span className="text-[#8B949E]">Swagger API Specification:</span>
-                <a
-                  href={`${API_BASE_URL}/docs`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#00E5FF] hover:underline flex items-center gap-1"
-                >
-                  /docs <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-[#8B949E]">CORS Allow Origin:</span>
-                <span className="text-[#C9D1D9]">http://localhost:5177</span>
-              </div>
+      {/* Configuration & Endpoints */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-[#111419] hairline-box rounded-xl p-6 space-y-4">
+          <h2 className="font-heading font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
+            <Server className="w-4 h-4 text-[#0EA5E9]" /> Network Allocations
+          </h2>
+          <div className="space-y-3 font-mono text-xs">
+            <div className="flex justify-between py-2 hairline-b">
+              <span className="text-[#6B7280]">Frontend Client:</span>
+              <span className="text-[#F3F4F6]">http://localhost:5177</span>
             </div>
-          </div>
-
-          <div className="bg-[#161B22] border border-[#21262D] rounded-lg p-4">
-            <h4 className="font-heading font-semibold text-xs text-[#F0F6FC] mb-3 flex items-center gap-2">
-              <Shield className="w-4 h-4 text-emerald-400" /> Operational Status
-            </h4>
-            <div className="space-y-2 font-mono text-xs">
-              <div className="flex justify-between py-1 border-b border-[#21262D]">
-                <span className="text-[#8B949E]">Backend Service:</span>
-                <span className={isOnline ? 'text-emerald-400' : 'text-rose-400'}>
-                  {isOnline ? 'CONNECTED (200 OK)' : 'OFFLINE'}
-                </span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-[#21262D]">
-                <span className="text-[#8B949E]">Round-Trip Latency:</span>
-                <span className="text-[#C9D1D9]">{latencyMs !== null ? `${latencyMs} ms` : '—'}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-[#21262D]">
-                <span className="text-[#8B949E]">Environment:</span>
-                <span className="text-[#C9D1D9]">{data?.environment || 'development'}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-[#8B949E]">API Version:</span>
-                <span className="text-[#C9D1D9]">{data?.version || '1.0.0'}</span>
-              </div>
+            <div className="flex justify-between py-2 hairline-b">
+              <span className="text-[#6B7280]">FastAPI Gateway:</span>
+              <span className="text-[#F3F4F6]">http://localhost:8002</span>
+            </div>
+            <div className="flex justify-between py-2 hairline-b">
+              <span className="text-[#6B7280]">Interactive Docs:</span>
+              <a
+                href={`${API_BASE_URL}/docs`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#0EA5E9] hover:underline flex items-center gap-1"
+              >
+                /docs <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+            <div className="flex justify-between py-2">
+              <span className="text-[#6B7280]">CORS Origin:</span>
+              <span className="text-[#9CA3AF]">http://localhost:5177</span>
             </div>
           </div>
         </div>
 
-        {/* Diagnostics Trigger Box */}
-        <div className="mt-6 p-4 rounded-lg bg-[#090A0D] border border-[#21262D] flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="font-heading font-semibold text-xs text-[#F0F6FC] flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-[#00E5FF]" /> Technical Telemetry Diagnostics Panel
+        <div className="bg-[#111419] hairline-box rounded-xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-emerald-400" /> Service Telemetry
+            </h2>
+            <button
+              onClick={() => refetch()}
+              disabled={loading}
+              className="text-xs font-mono text-[#0EA5E9] hover:underline disabled:opacity-50"
+            >
+              Recheck
+            </button>
+          </div>
+          <div className="space-y-3 font-mono text-xs">
+            <div className="flex justify-between py-2 hairline-b">
+              <span className="text-[#6B7280]">Status:</span>
+              <span className={isOnline ? 'text-emerald-400' : 'text-rose-400'}>
+                {isOnline ? 'ONLINE (200 OK)' : 'OFFLINE'}
+              </span>
             </div>
-            <p className="text-xs text-[#8B949E] mt-0.5">
-              Inspect the raw live HTTP response payload from the FastAPI health endpoint.
+            <div className="flex justify-between py-2 hairline-b">
+              <span className="text-[#6B7280]">Latency:</span>
+              <span className="text-[#F3F4F6]">{latencyMs !== null ? `${latencyMs} ms` : '—'}</span>
+            </div>
+            <div className="flex justify-between py-2 hairline-b">
+              <span className="text-[#6B7280]">Environment:</span>
+              <span className="text-[#9CA3AF]">{data?.environment || 'development'}</span>
+            </div>
+            <div className="flex justify-between py-2">
+              <span className="text-[#6B7280]">Version:</span>
+              <span className="text-[#9CA3AF]">{data?.version || '1.0.0'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Raw Health API Payload */}
+      <div className="bg-[#111419] hairline-box rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="font-heading font-semibold text-sm text-[#F3F4F6]">
+              Health Response Payload
+            </h2>
+            <p className="text-xs text-[#6B7280] font-mono mt-0.5">
+              GET {API_BASE_URL}/api/v1/health
             </p>
           </div>
-
           <button
-            onClick={onOpenDiagnostics}
-            className="px-4 py-2 rounded-lg bg-[#161B22] hover:bg-[#1C2128] text-xs font-mono font-medium text-[#00E5FF] border border-[#21262D] hover:border-[#00E5FF]/40 transition flex items-center gap-2"
+            onClick={handleCopyJson}
+            className="flex items-center gap-1.5 px-3 py-1 rounded bg-[#171B22] hairline-box text-xs font-mono text-[#9CA3AF] hover:text-[#F3F4F6] transition"
           >
-            <Terminal className="w-3.5 h-3.5" />
-            Launch Diagnostics Inspector
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
+
+        <pre className="p-4 rounded-lg bg-[#090A0C] hairline-box font-mono text-xs text-[#9CA3AF] overflow-x-auto leading-relaxed">
+          {error ? (
+            <span className="text-rose-400">Error connecting to backend: {error}</span>
+          ) : data ? (
+            JSON.stringify(data, null, 2)
+          ) : (
+            'Checking backend health...'
+          )}
+        </pre>
       </div>
     </div>
   )

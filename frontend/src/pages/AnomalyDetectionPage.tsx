@@ -1,38 +1,28 @@
 import React from 'react'
-import { Radio } from 'lucide-react'
-import { EmptyState } from '../components/common/EmptyState'
 
 export const AnomalyDetectionPage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      <div className="bg-[#0F1216] border border-[#21262D] rounded-xl p-6">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-[#161B22] border border-[#21262D] flex items-center justify-center text-[#00E5FF] shrink-0">
-            <Radio className="w-5 h-5" />
-          </div>
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <h3 className="font-heading font-bold text-base text-[#F0F6FC]">
-                Unsupervised Anomaly Detection Pipeline
-              </h3>
-              <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                Model Not Configured
-              </span>
-            </div>
-            <p className="text-xs text-[#8B949E] mt-1.5 leading-relaxed max-w-3xl">
-              Real-time multi-dimensional outlier detection for thermal spikes, rotational vibration anomalies, and rapid tool wear decay. 
-              The backend endpoint (<code className="text-[#00E5FF]">/api/v1/ml/anomaly-detect</code>) is structured and will be connected upon user model training.
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6 pb-12">
+      <div className="pb-2">
+        <h1 className="font-heading font-bold text-2xl text-[#F3F4F6] tracking-tight">
+          Anomaly Detection
+        </h1>
+        <p className="text-xs text-[#9CA3AF] mt-1 font-sans">
+          Multi-dimensional outlier detection across physical sensor streams
+        </p>
+      </div>
 
-        <div className="mt-6 pt-6 border-t border-[#21262D]">
-          <EmptyState
-            icon={Radio}
-            title="Zero Outliers Flagged (Model Offline)"
-            description="Anomaly scoring algorithms (Isolation Forest, Autoencoders, or One-Class SVM) will be implemented as part of your hands-on ML exercises."
-            technicalNote="backend/app/ml/service.py: detect_anomaly() raises NotImplementedError"
-          />
+      <div className="bg-[#111419] hairline-box rounded-xl p-8">
+        <div className="py-16 text-center max-w-md mx-auto space-y-3">
+          <div className="inline-block text-[11px] font-mono px-2.5 py-1 rounded bg-white/[0.04] text-[#9CA3AF] hairline-box">
+            Model Status: Not Configured
+          </div>
+          <div className="font-heading font-medium text-base text-[#F3F4F6]">
+            Anomaly Detection Engine Offline
+          </div>
+          <p className="text-xs text-[#6B7280] leading-relaxed">
+            Outlier identification algorithms will be integrated in future phases. No fake alerts are produced.
+          </p>
         </div>
       </div>
     </div>

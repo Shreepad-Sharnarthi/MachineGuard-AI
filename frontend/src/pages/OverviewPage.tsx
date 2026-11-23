@@ -1,59 +1,35 @@
 import React from 'react'
-import { Cpu, Activity, Wrench, AlertTriangle } from 'lucide-react'
-import { MetricCard } from '../components/dashboard/MetricCard'
-import { TelemetryPreview } from '../components/dashboard/TelemetryPreview'
-import { EquipmentTable } from '../components/dashboard/EquipmentTable'
-import { ActivityFeed } from '../components/dashboard/ActivityFeed'
+import { EquipmentSummary } from '../components/dashboard/EquipmentSummary'
+import { SensorMonitoring } from '../components/dashboard/SensorMonitoring'
+import { EquipmentOverview } from '../components/dashboard/EquipmentOverview'
+import { OperationsFeed } from '../components/dashboard/OperationsFeed'
 
 export const OverviewPage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Total Machines"
-          value="—"
-          caption="Database integration pending"
-          statusLabel="Awaiting Data"
-          statusTone="neutral"
-          icon={Cpu}
-        />
-        <MetricCard
-          title="Active Equipment"
-          value="—"
-          caption="Sensory feed disconnected"
-          statusLabel="Awaiting Data"
-          statusTone="neutral"
-          icon={Activity}
-        />
-        <MetricCard
-          title="Maintenance Pending"
-          value="—"
-          caption="Service schedule uninitialized"
-          statusLabel="Awaiting Data"
-          statusTone="neutral"
-          icon={Wrench}
-        />
-        <MetricCard
-          title="Operational Alerts"
-          value="—"
-          caption="Rule monitor awaiting telemetry"
-          statusLabel="Awaiting Data"
-          statusTone="neutral"
-          icon={AlertTriangle}
-        />
+    <div className="space-y-8 pb-12">
+      {/* Editorial Header Section */}
+      <div className="pb-2">
+        <h1 className="font-heading font-bold text-2xl text-[#F3F4F6] tracking-tight">
+          Operations Overview
+        </h1>
+        <p className="text-xs text-[#9CA3AF] mt-1 font-sans">
+          Industrial equipment monitoring, continuous sensor telemetry, and maintenance status
+        </p>
       </div>
 
-      {/* Multi-Channel Telemetry Ingestion Section */}
-      <TelemetryPreview />
+      {/* Equipment Fleet Summary Metrics */}
+      <EquipmentSummary />
 
-      {/* Grid: Equipment Inventory Table & Operational Activity Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Primary Sensor Monitoring Analytics Workspace */}
+      <SensorMonitoring />
+
+      {/* Bottom Grid: Machine Overview and Maintenance/Alerts Feed */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8">
-          <EquipmentTable />
+          <EquipmentOverview />
         </div>
         <div className="lg:col-span-4">
-          <ActivityFeed />
+          <OperationsFeed />
         </div>
       </div>
     </div>

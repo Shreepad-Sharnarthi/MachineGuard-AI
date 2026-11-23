@@ -1,37 +1,25 @@
 import React from 'react'
-import { Wrench, Plus } from 'lucide-react'
-import { EmptyState } from '../components/common/EmptyState'
 
 export const MaintenancePage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      <div className="bg-[#0F1216] border border-[#21262D] rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#21262D]">
-          <div>
-            <h3 className="font-heading font-bold text-base text-[#F0F6FC]">
-              Maintenance Schedules & Service History
-            </h3>
-            <p className="text-xs text-[#8B949E] mt-0.5">
-              Work orders, preventative maintenance calendars, technician logs, and part replacements.
-            </p>
+    <div className="space-y-6 pb-12">
+      <div className="pb-2">
+        <h1 className="font-heading font-bold text-2xl text-[#F3F4F6] tracking-tight">
+          Maintenance Operations
+        </h1>
+        <p className="text-xs text-[#9CA3AF] mt-1 font-sans">
+          Service records, preventative maintenance, and work order schedules
+        </p>
+      </div>
+
+      <div className="bg-[#111419] hairline-box rounded-xl p-8">
+        <div className="py-16 text-center max-w-sm mx-auto space-y-2">
+          <div className="font-heading font-medium text-sm text-[#F3F4F6]">
+            No maintenance records
           </div>
-
-          <button
-            disabled
-            className="px-3.5 py-1.5 rounded-lg bg-[#00E5FF]/10 border border-[#00E5FF]/20 text-xs font-mono text-[#00E5FF] cursor-not-allowed opacity-60 flex items-center gap-2"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Schedule Work Order
-          </button>
-        </div>
-
-        <div className="pt-6">
-          <EmptyState
-            icon={Wrench}
-            title="Maintenance Ledger Awaiting Database Integration"
-            description="Preventative, corrective, inspection, and calibration logs will be maintained here with technician attributions and completion timelines."
-            technicalNote="FastAPI endpoint /api/v1/maintenance/ integration pending"
-          />
+          <p className="text-xs text-[#6B7280] leading-relaxed">
+            Scheduled service tasks and work orders will appear here once registered.
+          </p>
         </div>
       </div>
     </div>

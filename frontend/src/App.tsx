@@ -9,8 +9,6 @@ import { AnomalyDetectionPage } from './pages/AnomalyDetectionPage'
 import { MaintenancePage } from './pages/MaintenancePage'
 import { AlertsPage } from './pages/AlertsPage'
 import { SettingsPage } from './pages/SettingsPage'
-import { DiagnosticsModal } from './components/common/DiagnosticsModal'
-import { useBackendHealth } from './hooks/useBackendHealth'
 
 interface PageMeta {
   title: string
@@ -19,44 +17,43 @@ interface PageMeta {
 
 const PAGE_METADATA: Record<NavItemKey, PageMeta> = {
   overview: {
-    title: 'Operations Overview',
-    subtitle: 'Equipment intelligence and monitoring workspace',
+    title: 'Overview',
+    subtitle: 'Industrial equipment intelligence and monitoring',
   },
   machines: {
-    title: 'Equipment Fleet',
-    subtitle: 'Industrial machinery registry & physical installation topology',
+    title: 'Machines',
+    subtitle: 'Equipment registry and physical fleet inventory',
   },
   analytics: {
     title: 'Sensor Analytics',
-    subtitle: 'Real-time & historical multi-variable telemetry inspection',
+    subtitle: 'Time-series sensor telemetry and historical trends',
   },
   predictive: {
     title: 'Predictive Maintenance',
-    subtitle: 'Model inference pipeline & failure classification engine',
+    subtitle: 'Machine learning failure predictions and forecasting',
   },
   anomaly: {
     title: 'Anomaly Detection',
-    subtitle: 'Unsupervised telemetry outlier detection & sensitivity controls',
+    subtitle: 'Multi-dimensional sensor outlier identification',
   },
   maintenance: {
-    title: 'Maintenance Operations',
-    subtitle: 'Work order management, preventative schedules & service logs',
+    title: 'Maintenance',
+    subtitle: 'Service schedules, technician logs, and work orders',
   },
   alerts: {
-    title: 'Operational Alerts',
-    subtitle: 'Deterministic rule-based alarms & acknowledgment ledger',
+    title: 'Alerts',
+    subtitle: 'Operational alerts and deterministic system rules',
   },
   settings: {
-    title: 'System Settings',
-    subtitle: 'Runtime environment configuration, network bindings & diagnostics',
+    title: 'Settings',
+    subtitle: 'System configuration, network topology, and diagnostics',
   },
 }
 
 export default function App() {
   const [currentNav, setCurrentNav] = useState<NavItemKey>('overview')
-  const [diagnosticsModalOpen, setDiagnosticsModalOpen] = useState<boolean>(false)
 
-  // Listen to hash for deep-linking support (e.g. #machines, #analytics)
+  // Hash-based deep link support
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '') as NavItemKey
@@ -78,15 +75,6 @@ export default function App() {
     window.location.hash = key
   }
 
-  const {
-    data: healthData,
-    latencyMs,
-    loading,
-    error,
-    lastChecked,
-    refetch,
-  } = useBackendHealth(12000)
-
   const meta = PAGE_METADATA[currentNav]
 
   const renderActivePage = () => {
@@ -106,34 +94,20 @@ export default function App() {
       case 'alerts':
         return <AlertsPage />
       case 'settings':
-        return <SettingsPage onOpenDiagnostics={() => setDiagnosticsModalOpen(true)} />
+        return <SettingsPage />
       default:
         return <OverviewPage />
     }
   }
 
   return (
-    <>
-      <AppLayout
-        currentNav={currentNav}
-        onSelectNav={handleSelectNav}
-        pageTitle={meta.title}
-        pageSubtitle={meta.subtitle}
-      >
-        {renderActivePage()}
-      </AppLayout>
-
-      {/* Diagnostics slide-over available anywhere from header or settings */}
-      <DiagnosticsModal
-        isOpen={diagnosticsModalOpen}
-        onClose={() => setDiagnosticsModalOpen(false)}
-        healthData={healthData}
-        latencyMs={latencyMs}
-        loading={loading}
-        error={error}
-        lastChecked={lastChecked}
-        onRefresh={refetch}
-      />
-    </>
+    <AppLayout
+      currentNav={currentNav}
+      onSelectNav={handleSelectNav}
+      pageTitle={meta.title}
+      pageSubtitle={meta.subtitle}
+    >
+      {renderActivePage()}
+    </AppLayout>
   )
 }

@@ -1,46 +1,25 @@
 import React from 'react'
-import { LineChart, Upload, Download } from 'lucide-react'
-import { EmptyState } from '../components/common/EmptyState'
 
 export const SensorAnalyticsPage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      <div className="bg-[#0F1216] border border-[#21262D] rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#21262D]">
-          <div>
-            <h3 className="font-heading font-bold text-base text-[#F0F6FC]">
-              Historical Telemetry & Analytics Hub
-            </h3>
-            <p className="text-xs text-[#8B949E] mt-0.5">
-              Time-series sensory inspection (Air/Process Temperature, RPM, Torque, Tool Wear).
-            </p>
-          </div>
+    <div className="space-y-6 pb-12">
+      <div className="pb-2">
+        <h1 className="font-heading font-bold text-2xl text-[#F3F4F6] tracking-tight">
+          Sensor Analytics
+        </h1>
+        <p className="text-xs text-[#9CA3AF] mt-1 font-sans">
+          Historical trend analysis across physical telemetry channels
+        </p>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              disabled
-              className="px-3 py-1.5 rounded-lg bg-[#161B22] border border-[#21262D] text-xs font-mono text-[#8B949E] cursor-not-allowed flex items-center gap-1.5"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              Upload Telemetry CSV
-            </button>
-            <button
-              disabled
-              className="px-3 py-1.5 rounded-lg bg-[#161B22] border border-[#21262D] text-xs font-mono text-[#8B949E] cursor-not-allowed flex items-center gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export
-            </button>
+      <div className="bg-[#111419] hairline-box rounded-xl p-8">
+        <div className="py-16 text-center max-w-sm mx-auto space-y-2">
+          <div className="font-heading font-medium text-sm text-[#F3F4F6]">
+            No sensor data available
           </div>
-        </div>
-
-        <div className="pt-6">
-          <EmptyState
-            icon={LineChart}
-            title="Time-Series Ingestion Offline"
-            description="Recharts time-series graphs will render real data once sensory streams or CSV batches are imported via the backend API. No synthetic data is fabricated."
-            technicalNote="FastAPI /api/v1/sensors/ endpoint integration pending"
-          />
+          <p className="text-xs text-[#6B7280] leading-relaxed">
+            Historical time-series graphs will render here once telemetry streams or CSV files are imported.
+          </p>
         </div>
       </div>
     </div>
