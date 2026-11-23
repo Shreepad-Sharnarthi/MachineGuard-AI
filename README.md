@@ -4,17 +4,25 @@ Industrial Machine Monitoring and Predictive Maintenance Platform.
 
 ---
 
-## Task 1: Project Initialization & Basic Setup
+## Architecture & Progress
 
-This repository has completed **Task 1: Project Initialization and Basic Setup** according to specifications.
+- **Task 1**: Project Initialization & Basic Setup (FastAPI on Port 8002, React + Vite on Port 5177).
+- **Task 2**: Frontend Redesign with Precision Industrial Command Center UI.
+- **Task 3**: PostgreSQL Database Foundation (Asynchronous SQLAlchemy 2.0, asyncpg, Alembic, `/api/v1/health/database`).
 
-### Technology Stack
-- **Frontend**: React 18, Vite 5, TypeScript, Tailwind CSS 3.4, Lucide Icons
-- **Backend**: Python 3.11+ (tested on Python 3.13), FastAPI, Uvicorn, Pydantic v2
-- **Port Architecture**:
-  - Frontend: `http://localhost:5177`
-  - Backend: `http://localhost:8002`
-  - Swagger API Docs: `http://localhost:8002/docs`
+---
+
+## Technology Stack
+
+- **Frontend**: React 18, Vite 5, TypeScript, Tailwind CSS 3.4, Lucide Icons (Port `5177`)
+- **Backend**: Python 3.11+ (Python 3.13), FastAPI, Uvicorn, Pydantic v2 (Port `8002`)
+- **Database Architecture**: PostgreSQL 16+, SQLAlchemy 2.0 (asyncio + asyncpg), Alembic migrations
+- **Endpoints**:
+  - Application Service Root: `http://localhost:8002/`
+  - Base Health Check: `http://localhost:8002/api/v1/health`
+  - Database Health Check: `http://localhost:8002/api/v1/health/database`
+  - Interactive Swagger Docs: `http://localhost:8002/docs`
+  - Frontend Client: `http://localhost:5177/`
 
 ---
 
@@ -22,108 +30,100 @@ This repository has completed **Task 1: Project Initialization and Basic Setup**
 
 ```
 .
-├── .env.example              # Root environment template
+├── .env.example              # Root environment template with PostgreSQL variables
 ├── .gitignore                # Git ignore configuration
 ├── README.md                 # Project documentation
 ├── backend/
-│   ├── .venv/                # Python virtual environment
-│   ├── requirements.txt      # Backend Python dependencies
+│   ├── .venv/                # Python virtual environment (Python 3.13)
+│   ├── requirements.txt      # Backend dependencies (FastAPI, SQLAlchemy, asyncpg, greenlet, etc.)
+│   ├── alembic.ini           # Alembic configuration
+│   ├── alembic/
+│   │   ├── env.py            # Async Alembic runtime environment
+│   │   ├── script.py.mako    # Revision template
+│   │   └── versions/         # Migration versions
 │   ├── app/
 │   │   ├── __init__.py
 │   │   ├── main.py           # FastAPI entrypoint (Port 8002, CORS for 5177)
 │   │   ├── core/
 │   │   │   ├── __init__.py
-│   │   │   └── config.py     # Application configuration & Pydantic settings
+│   │   │   ├── config.py     # Pydantic v2 settings, PostgreSQL connection strings & masking
+│   │   │   └── database.py   # Async SQLAlchemy 2.0 engine, get_db dependency, health check
 │   │   └── api/
 │   │       ├── __init__.py
 │   │       └── v1/
 │   │           ├── __init__.py
-│   │           └── health.py # Health check endpoint (/api/v1/health)
+│   │           └── health.py # /api/v1/health and /api/v1/health/database endpoints
+│   ├── scripts/
+│   │   └── create_db.py      # Automated database creation helper
 │   └── tests/
 │       ├── __init__.py
-│       └── test_health.py    # Backend verification test suite
-└── frontend/
-    ├── package.json          # Node dependencies & direct scripts
-    ├── vite.config.ts        # Vite configuration (port 5177, host 0.0.0.0, strictPort)
-    ├── tailwind.config.js    # Tailwind CSS configuration
-    ├── postcss.config.js     # PostCSS setup
-    ├── tsconfig.json         # TypeScript configuration
-    ├── tsconfig.node.json
-    ├── .env                  # Frontend environment configuration
-    ├── .env.example
-    ├── index.html            # Web entry point
-    └── src/
-        ├── vite-env.d.ts     # Vite environment types
-        ├── index.css         # Tailwind CSS directives
-        ├── main.tsx          # React DOM root
-        └── App.tsx           # MachineGuard AI verification dashboard
+│       ├── test_health.py    # Health endpoints test suite
+│       └── test_database.py  # Database connection, masking & session dependency tests
+└── frontend/                 # React 18 + Vite 5 + TypeScript on Port 5177
 ```
 
 ---
 
-## Local Setup & Running Instructions
+## PostgreSQL Database Setup & Instructions
 
-### 1. Backend Setup (FastAPI on Port 8002)
+### 1. Environment Configuration
 
-1. Open a terminal in the root directory and activate the Python virtual environment:
-   ```powershell
-   # Windows PowerShell
-   .\backend\.venv\Scripts\Activate.ps1
-   ```
-   Or on Linux / macOS:
-   ```bash
-   source backend/.venv/bin/activate
-   ```
+Copy `.env.example` to `.env` or set environment variables:
+```bash
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_DB=machineguard_db
 
-2. If needed, install dependencies:
-   ```bash
-   pip install -r backend/requirements.txt
-   ```
+# Optional direct connection URL override
+# DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/machineguard_db
+```
 
-3. Start the FastAPI server on port 8002:
-   ```bash
-   python -m uvicorn app.main:app --host 0.0.0.0 --port 8002 --reload --app-dir backend
-   ```
+### 2. Database Initialization
 
-4. Verify backend health endpoint:
-   - Endpoint: `http://localhost:8002/api/v1/health`
-   - Interactive Swagger Docs: `http://localhost:8002/docs`
+To create the `machineguard_db` database on an active PostgreSQL server:
+```powershell
+# From project root:
+$env:PYTHONPATH="backend"
+.\backend\.venv\Scripts\python.exe backend\scripts\create_db.py
+```
 
----
+### 3. Alembic Migrations
 
-### 2. Frontend Setup (React + Vite on Port 5177)
-
-1. Open a terminal in the `frontend` directory:
-   ```powershell
-   cd frontend
-   ```
-
-2. If needed, install frontend dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the Vite development server on port 5177:
-   ```bash
-   npm run dev
-   ```
-
-4. Open `http://localhost:5177` in your browser.
-   The interface will display the **MachineGuard AI** system status and query the backend health endpoint in real time.
+Verify migration environment:
+```powershell
+Set-Location backend
+.\.venv\Scripts\alembic.exe -c alembic.ini current
+```
 
 ---
 
-### 3. Verification
+## Local Running & Verification Instructions
 
-- **Frontend Production Build**:
-  ```bash
-  cd frontend
-  npm run build
-  ```
-  Expected output: Built successfully without type or bundling errors.
+### 1. Run Backend (Port 8002)
 
-- **Backend Health Check Test**:
-  ```bash
-  python backend/tests/test_health.py
-  ```
-  Expected output: `ALL TESTS COMPLETED SUCCESSFULLY!`
+```powershell
+# From project root:
+.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8002 --reload --app-dir backend
+```
+
+Verify endpoints:
+- `http://localhost:8002/api/v1/health` &rarr; `{"status": "ok", "app_name": "MachineGuard AI", ...}`
+- `http://localhost:8002/api/v1/health/database` &rarr; `{"status": "ok", "database": "connected", "database_type": "postgresql", ...}`
+
+### 2. Run Backend Tests
+
+```powershell
+$env:PYTHONPATH="backend"
+.\backend\.venv\Scripts\python.exe backend\tests\test_database.py
+.\backend\.venv\Scripts\python.exe backend\tests\test_health.py
+```
+
+### 3. Run Frontend (Port 5177)
+
+```powershell
+cd frontend
+npm run dev
+```
+Open [http://localhost:5177](http://localhost:5177) in your browser.
