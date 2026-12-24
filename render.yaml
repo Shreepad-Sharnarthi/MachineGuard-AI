@@ -4,8 +4,14 @@ services:
     runtime: docker
     plan: free
     rootDir: backend
-    dockerfilePath: ./Dockerfile
-    healthCheckPath: /health
-    envVars:
-      - key: PYTHONUNBUFFERED
-        value: "1"
+    healthCheckPath: /docs
+  - type: web
+    name: machineguard-dashboard
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
