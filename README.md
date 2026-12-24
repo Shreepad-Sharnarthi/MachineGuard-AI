@@ -1,129 +1,64 @@
-# MachineGuard AI — Intelligent Predictive Maintenance Platform
+# MachineGuard AI — Industrial Predictive Maintenance Platform
 
-Industrial Machine Monitoring and Predictive Maintenance Platform.
+FastAPI + PostgreSQL + React platform that simulates industrial machine
+sensors and uses **AI anomaly detection** to flag faults before breakdown.
 
----
+> Status: MVP. Backend AI + API working with tests; frontend dashboard and
+> persistent DB models are the next step. Repository is private pending review.
 
-## Architecture & Progress
+## AI model — how it works
+- **Sensor simulator** (`backend/app/services/simulator.py`): generates
+  temperature (°C), vibration (mm/s), pressure (bar) and RPM readings with
+  slow thermal drift and injectable faults (overheating, high vibration…).
+- **Anomaly detection** (`backend/app/services/anomaly.py`): an
+  **Isolation Forest** (scikit-learn, 200 trees, contamination 0.05) trained
+  on 500 normal readings. Anomalies are isolated in fewer random splits, so
+  they get a negative `decision_function` score. Features are standardised
+  with `StandardScaler`.
+- **Health score (0–100)**: mapped from the anomaly score; anomalies cap at 45.
+- **RUL estimate**: transparent heuristic from health score
+  (`2000 × (health/100)²` hours) — an estimate, **not** a trained regressor,
+  and labelled as such in the API.
 
-- **Task 1**: Project Initialization & Basic Setup (FastAPI on Port 8002, React + Vite on Port 5177).
-- **Task 2**: Frontend Redesign with Precision Industrial Command Center UI.
-- **Task 3**: PostgreSQL Database Foundation (Asynchronous SQLAlchemy 2.0, asyncpg, Alembic, `/api/v1/health/database`).
+## API
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/v1/machines/{id}/simulate` | Generate readings + AI predictions |
+| `POST /api/v1/machines/{id}/predict` | Score one reading |
+| `GET /api/v1/machines/{id}/health` | Latest health score + RUL estimate |
+| `GET /api/v1/machines/{id}/readings` | Reading history (in-memory MVP store) |
+| `GET /api/v1/ai/model-info` | Model details |
+| `WS /api/v1/ws/machines/{id}` | Stream 10 live scored readings |
+| `GET /api/v1/health`, `/health/database` | Service / DB health |
 
----
-
-## Technology Stack
-
-- **Frontend**: React 18, Vite 5, TypeScript, Tailwind CSS 3.4, Lucide Icons (Port `5177`)
-- **Backend**: Python 3.11+ (Python 3.13), FastAPI, Uvicorn, Pydantic v2 (Port `8002`)
-- **Database Architecture**: PostgreSQL 16+, SQLAlchemy 2.0 (asyncio + asyncpg), Alembic migrations
-- **Endpoints**:
-  - Application Service Root: `http://localhost:8002/`
-  - Base Health Check: `http://localhost:8002/api/v1/health`
-  - Database Health Check: `http://localhost:8002/api/v1/health/database`
-  - Interactive Swagger Docs: `http://localhost:8002/docs`
-  - Frontend Client: `http://localhost:5177/`
-
----
-
-## Directory Structure
-
-```
-.
-├── .env.example              # Root environment template with PostgreSQL variables
-├── .gitignore                # Git ignore configuration
-├── README.md                 # Project documentation
-├── backend/
-│   ├── .venv/                # Python virtual environment (Python 3.13)
-│   ├── requirements.txt      # Backend dependencies (FastAPI, SQLAlchemy, asyncpg, greenlet, etc.)
-│   ├── alembic.ini           # Alembic configuration
-│   ├── alembic/
-│   │   ├── env.py            # Async Alembic runtime environment
-│   │   ├── script.py.mako    # Revision template
-│   │   └── versions/         # Migration versions
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py           # FastAPI entrypoint (Port 8002, CORS for 5177)
-│   │   ├── core/
-│   │   │   ├── __init__.py
-│   │   │   ├── config.py     # Pydantic v2 settings, PostgreSQL connection strings & masking
-│   │   │   └── database.py   # Async SQLAlchemy 2.0 engine, get_db dependency, health check
-│   │   └── api/
-│   │       ├── __init__.py
-│   │       └── v1/
-│   │           ├── __init__.py
-│   │           └── health.py # /api/v1/health and /api/v1/health/database endpoints
-│   ├── scripts/
-│   │   └── create_db.py      # Automated database creation helper
-│   └── tests/
-│       ├── __init__.py
-│       ├── test_health.py    # Health endpoints test suite
-│       └── test_database.py  # Database connection, masking & session dependency tests
-└── frontend/                 # React 18 + Vite 5 + TypeScript on Port 5177
-```
-
----
-
-## PostgreSQL Database Setup & Instructions
-
-### 1. Environment Configuration
-
-Copy `.env.example` to `.env` or set environment variables:
+## Run with Docker (one command)
 ```bash
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-POSTGRES_DB=machineguard_db
-
-# Optional direct connection URL override
-# DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/machineguard_db
+docker compose up --build
+# API docs: http://localhost:8002/docs
 ```
 
-### 2. Database Initialization
-
-To create the `machineguard_db` database on an active PostgreSQL server:
-```powershell
-# From project root:
-$env:PYTHONPATH="backend"
-.\backend\.venv\Scripts\python.exe backend\scripts\create_db.py
+## Run locally
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --port 8002 --reload
 ```
 
-### 3. Alembic Migrations
-
-Verify migration environment:
-```powershell
-Set-Location backend
-.\.venv\Scripts\alembic.exe -c alembic.ini current
+## Tests
+```bash
+cd backend && python -m pytest tests/ -q
 ```
+New AI/API tests: `tests/test_ai.py` (10) + `tests/test_api_machines.py` (8),
+plus existing health/database tests. Verified locally: 18/18 new tests pass.
 
----
+## Stack
+Python · FastAPI · PostgreSQL · SQLAlchemy 2.0 (async) · Alembic ·
+scikit-learn · React + Vite · Docker
 
-## Local Running & Verification Instructions
+## Screenshots
+_Coming soon — add dashboard screenshot/GIF before making public._
 
-### 1. Run Backend (Port 8002)
-
-```powershell
-# From project root:
-.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8002 --reload --app-dir backend
-```
-
-Verify endpoints:
-- `http://localhost:8002/api/v1/health` &rarr; `{"status": "ok", "app_name": "MachineGuard AI", ...}`
-- `http://localhost:8002/api/v1/health/database` &rarr; `{"status": "ok", "database": "connected", "database_type": "postgresql", ...}`
-
-### 2. Run Backend Tests
-
-```powershell
-$env:PYTHONPATH="backend"
-.\backend\.venv\Scripts\python.exe backend\tests\test_database.py
-.\backend\.venv\Scripts\python.exe backend\tests\test_health.py
-```
-
-### 3. Run Frontend (Port 5177)
-
-```powershell
-cd frontend
-npm run dev
-```
-Open [http://localhost:5177](http://localhost:5177) in your browser.
+## Roadmap
+- [ ] Persist readings/alerts in PostgreSQL models + Alembic migration
+- [ ] React dashboard chart wired to WebSocket stream
+- [ ] Screenshots, CI, then make repository public
