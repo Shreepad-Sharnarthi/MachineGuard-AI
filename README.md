@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7)](https://machineguard-dashboard.onrender.com)
 [![API Docs](https://img.shields.io/badge/API%20Docs-FastAPI-009688)](https://machineguard-ai-vocy.onrender.com/docs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![CI](https://github.com/Shreepad-Sharnarthi/-Industrial-Predictive-Maintenance-Anomaly-Detection-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Shreepad-Sharnarthi/-Industrial-Predictive-Maintenance-Anomaly-Detection-Platform/actions/workflows/ci.yml)
+[![CI](https://github.com/Shreepad-Sharnarthi/MachineGuard-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Shreepad-Sharnarthi/MachineGuard-AI/actions/workflows/ci.yml)
 
 FastAPI + PostgreSQL + React platform for predictive maintenance: a live
 machine-sensor simulator with anomaly detection, plus a trained

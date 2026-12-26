@@ -1,8 +1,8 @@
 # Public release checklist
 
-Status as of Phase 4 (2026-12-26): repository is **public-ready but still
-private**. Nothing below has been flipped yet — each step needs the owner's
-explicit approval.
+Status: repository renamed to `MachineGuard-AI` and made **public** on
+2026-12-26 with the owner's explicit approval. Description, website and
+topics set; CI green; screenshots embedded in README.
 
 ## Done in Phase 4
 - [x] Secret/privacy audit of working tree (no real secrets; only local-dev
