@@ -1,10 +1,51 @@
 # MachineGuard AI — Industrial Predictive Maintenance Platform
 
-FastAPI + PostgreSQL + React platform that simulates industrial machine
-sensors and uses **AI anomaly detection** to flag faults before breakdown.
+[![CI](https://github.com/Shreepad-Sharnarthi/-Industrial-Predictive-Maintenance-Anomaly-Detection-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Shreepad-Sharnarthi/-Industrial-Predictive-Maintenance-Anomaly-Detection-Platform/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7)](https://machineguard-dashboard.onrender.com)
+[![API Docs](https://img.shields.io/badge/API%20Docs-FastAPI-009688)](https://machineguard-ai-vocy.onrender.com/docs)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Status: live demo + trained NASA C-MAPSS model served in the API +
-> database persistence (Phase 3). Repository is private pending review.
+FastAPI + PostgreSQL + React platform for predictive maintenance: a live
+machine-sensor simulator with anomaly detection, plus a trained
+**NASA C-MAPSS** model (RUL regression + anomaly detection) served by the
+same API. The two are deliberately kept separate and labelled — see below.
+
+**Live demo:** https://machineguard-dashboard.onrender.com ·
+**API docs:** https://machineguard-ai-vocy.onrender.com/docs
+(free tier — first load may take ~50 s to wake; ML model trains on
+startup, status at `/api/v1/ml/model-info`)
+
+## Screenshots
+
+Dashboard screenshots (simulator normal, fault injected, NASA C-MAPSS
+panel) were captured from the running dashboard; embedding them is the
+final pre-public step in
+[`docs/PUBLIC_RELEASE_CHECKLIST.md`](docs/PUBLIC_RELEASE_CHECKLIST.md).
+ML result charts:
+
+![Phase 2 ablation](ml/charts/phase2_ablation.svg)
+![Phase 2 RUL predicted vs actual](ml/charts/phase2_rul_pred_vs_actual.svg)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Dashboard["React dashboard (Render static)"]
+        SIM["Simulator machines<br/>4 sensors, fault injection"]
+        PANEL["NASA C-MAPSS panel<br/>sample-engine prediction"]
+    end
+    subgraph API["FastAPI (Render Docker)"]
+        SIMAPI["Simulator AI<br/>Isolation Forest + health score<br/>heuristic RUL (labelled)"]
+        MLAPI["Trained C-MAPSS model<br/>212 rolling/lag/trend features<br/>HGB RUL + Isolation Forest"]
+        TRAIN["Train-on-startup<br/>download FD001, SHA-256 verified,<br/>cache artifact"]
+    end
+    DB[("PostgreSQL<br/>readings / predictions / alerts<br/>SQLite fallback")]
+    SIM --> SIMAPI
+    PANEL --> MLAPI
+    TRAIN --> MLAPI
+    SIMAPI --> DB
+    MLAPI --> DB
+```
 
 ## AI model — how it works
 - **Sensor simulator** (`backend/app/services/simulator.py`): generates
@@ -125,11 +166,33 @@ validation/status, persistence round-trip). ML suite: 15 tests
 Python · FastAPI · PostgreSQL · SQLAlchemy 2.0 (async) · Alembic ·
 scikit-learn · React + Vite · Docker
 
-## Screenshots
-_Coming soon — add dashboard screenshot/GIF before making public._
 
 ## Roadmap
 - [x] Persist readings/alerts in PostgreSQL models + Alembic migration
 - [x] Serve trained C-MAPSS model in FastAPI + dashboard panel
 - [ ] React dashboard chart wired to WebSocket stream
-- [ ] Screenshots, CI, then make repository public
+- [x] Screenshots + CI (Phase 4, public-ready)
+- [ ] Owner review, then make repository public
+      (checklist: [`docs/PUBLIC_RELEASE_CHECKLIST.md`](docs/PUBLIC_RELEASE_CHECKLIST.md))
+
+## Limitations
+
+- Simulator RUL is a labelled heuristic, not a trained regressor; the
+  trained model is the separate C-MAPSS panel/API above.
+- C-MAPSS FD001 is NASA physics-simulation data (easiest subset: one
+  operating condition, one fault mode), not field data. Anomaly labels in
+  evaluation are a near-failure proxy (RUL ≤ 30 cycles).
+- Render free tier sleeps when idle; free PostgreSQL expires ~30 days
+  after creation, after which the API falls back to ephemeral SQLite.
+- First ML prediction after a cold deploy waits for train-on-startup
+  (~80 s on Render free); `503` + status is returned meanwhile.
+
+## Author
+
+**Shreepad Sharnarthi** — Python Backend Developer
+[GitHub](https://github.com/Shreepad-Sharnarthi) ·
+[LinkedIn](https://linkedin.com/in/shreepadsharnarthi)
+
+## License
+
+[MIT](LICENSE)

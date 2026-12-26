@@ -65,3 +65,6 @@ ml/data/
 
 # ML model artifacts (binary, reproducible via ml/phase2_cmapss.py)
 ml/artifacts/
+
+# Trained model artifacts anywhere
+*.joblib

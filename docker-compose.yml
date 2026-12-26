@@ -3,14 +3,14 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-machineguard_local_dev}
       POSTGRES_DB: machineguard_db
     ports: ["5432:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
   backend:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/machineguard_db
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-machineguard_local_dev}@db:5432/machineguard_db
     ports: ["8002:8002"]
     depends_on: [db]
 volumes:
