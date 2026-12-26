@@ -96,8 +96,8 @@ false alarm), and the threshold was not tuned on validation labels.
 - FD001 is the easiest subset (one condition, one fault mode); FD002/FD004
   multi-condition results would be worse and are future work.
 - Anomaly labels (RUL ≤ 30) are a proxy, not ground-truth fault labels.
-- Single-cycle snapshot features only — no rolling/lag/trend features yet
-  (Phase 2), which should improve RUL further.
+- Single-cycle snapshot features only in Phase 1 (Phase 2 below adds
+  rolling/lag/trend features).
 - Live API still serves simulator + heuristic RUL; serving the trained
   C-MAPSS model is Phase 3.
 
@@ -112,3 +112,105 @@ python -m pytest ml/tests -q   # core-logic tests, no download needed
 
 `ml/requirements.txt` is separate from `backend/requirements.txt` so the
 live API Docker image does not carry pandas/matplotlib.
+
+## Phase 2 — Rolling/lag/trend features + tuning
+
+Phase 2 goal: test whether time-window features and tuning beat the Phase 1
+snapshot model, on the **same engine split** (80 train / 20 validation,
+seed 42). Code: `ml/features.py` + `ml/phase2_cmapss.py`.
+
+### Features (`ml/features.py`, leakage unit-tested)
+
+Per sensor (15 sensors; operational settings stay snapshot-only):
+trailing rolling mean/std over 5/10/20 cycles, lags 1/5/10, trend deltas
+`x_t - x_{t-w}` for w=5/10/20, and EWMA (alpha 0.1). Every feature at
+cycle t uses only that engine's rows with cycle <= t, computed per engine —
+no cross-engine bleed, no future leakage (tests in `ml/tests/test_features.py`
+prove both on a synthetic fixture). Early cycles: rolling `min_periods=1`,
+std = 0 until 2 points exist, lag falls back to the engine's first value
+(delta = 0). Same rules apply at inference on a partial trajectory.
+
+### Ablation — validation engines, Phase 1 model configs
+
+| Feature set | Features | RUL RMSE | RUL MAE | Anomaly P | Anomaly R | Anomaly F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Snapshot (Phase 1) | 17 | 16.899 | 12.302 | 0.809 | 0.977 | 0.885 |
+| + Rolling mean/std | 107 | 14.782 | 10.491 | 0.796 | 0.965 | 0.872 |
+| Full (+lag/trend/EWMA) | 212 | 14.615 | 9.879 | 0.793 | 0.971 | 0.873 |
+
+Rolling features are the big win for RUL (RMSE 16.90 -> 14.78); lag/trend/
+EWMA add a smaller gain (14.62). For anomaly detection the engineered
+features do **not** help at the Phase 1 threshold (F1 0.876 Phase 1 ->
+0.873 full; small run-to-run variation
+in Isolation Forest scoring accounts for the snapshot row differing slightly
+from the Phase 1 report). See `charts/phase2_ablation.svg`.
+
+### Tuning (no validation/test leakage)
+
+3-fold **GroupKFold by engine inside the 80 train engines only**;
+validation engines and the official test were never used for tuning.
+Budget: HistGradientBoosting 9 configs (incl. Phase 1 config), RandomForest
+3 configs x 150 trees, on the full feature set. Best CV RMSE:
+HistGradientBoosting 17.318
+vs RandomForest 17.866
+(CV RMSE is higher than validation RMSE because each fold trains on fewer
+engines and fold engines differ in difficulty). Chosen:
+`HistGradientBoosting(max_iter=350, learning_rate=0.03, max_leaf_nodes=15,
+min_samples_leaf=20)`. Pre-retrain validation (train engines only):
+**RMSE 14.363 / MAE 9.918 cycles**
+vs Phase 1 16.899 / 12.302.
+
+Top permutation-importance features on validation engines (RMSE increase
+when shuffled): `s6_ewma` (3.58), `s4_rollmean5` (2.20), `s11_rollmean5` (2.13), `s9_rollmean5` (0.97), `s4_rollmean10` (0.86).
+Windowed/EWMA features dominate — degradation is a trend, not a snapshot.
+
+### Anomaly tuning
+
+Contamination x threshold-percentile grid under the same engine GroupKFold.
+Finding: with a percentile-of-healthy-scores threshold, `contamination`
+only shifts the decision score by a constant, so it cancels out — the
+effective knob is the threshold percentile. CV chose the 1st percentile
+(stricter than Phase 1's 5th). Final model (full features, healthy-only
+training, 1st-percentile threshold) on validation engines:
+**Precision 0.957 · Recall 0.929 · F1 0.943**
+(TN 3024 · FP 26 ·
+FN 44 · TP 576),
+vs Phase 1 F1 0.876 (P 0.796 / R 0.974). Honest trade-off: F1 and precision
+improve a lot, recall drops from 0.974 to 0.929 — for safety-
+critical alerting the Phase 1 threshold may still be preferable; the
+operating point should be chosen by false-alarm vs missed-fault cost.
+
+### Final RUL — official test FD001 (touched once)
+
+Chosen config retrained on **all 100 run-to-failure engines**
+(train+validation) before this evaluation; validation numbers above are
+from the pre-retrain model. Last cycle of 100 test engines:
+
+| Metric | Phase 1 | Phase 2 |
+|---|---:|---:|
+| RMSE vs capped RUL | 17.236 | **14.974** |
+| MAE vs capped RUL | 12.078 | **11.287** |
+| RMSE vs uncapped RUL | 18.257 | **16.010** |
+| NASA score (lower=better) | 974.49 | **425.05** |
+
+See `charts/phase2_rul_pred_vs_actual.svg`. The trained artifact is saved
+locally to `ml/artifacts/phase2_model.joblib` (gitignored binary,
+reproducible by rerunning the script); serving it in the live API is
+Phase 3 — the live demo still runs the simulator + heuristic RUL.
+
+### Phase 2 limitations
+
+- Tuning budget was small (9 HGB + 3 RF configs, 3 folds) due to compute;
+  a wider search / more folds could squeeze a little more.
+- Anomaly F1 gain comes mostly from threshold choice, not features.
+- FD001-only, simulated data, proxy anomaly labels — as Phase 1.
+
+### Reproduce Phase 2
+
+```bash
+pip install -r ml/requirements.txt
+python ml/download_data.py
+python ml/phase2_cmapss.py   # updates ml/metrics.json (phase2 section) + charts
+python -m pytest ml/tests -q
+```
+

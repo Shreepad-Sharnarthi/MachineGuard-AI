@@ -62,3 +62,6 @@ Thumbs.db
 
 # ML raw data (downloaded by ml/download_data.py, not redistributed)
 ml/data/
+
+# ML model artifacts (binary, reproducible via ml/phase2_cmapss.py)
+ml/artifacts/

@@ -212,7 +212,477 @@
     "C-MAPSS is a physics simulation, not field data from real engines.",
     "FD001 = single operating condition, single fault mode (HPC degradation); results will not transfer directly to FD002/FD004 multi-condition data.",
     "Anomaly labels are a transparent proxy (RUL<=30), not ground-truth fault labels.",
-    "No rolling/lag features yet (Phase 2); single-cycle snapshot features only.",
     "Live API still uses simulator + heuristic RUL; C-MAPSS model not wired in yet (Phase 3)."
-  ]
+  ],
+  "phase2": {
+    "features": {
+      "base_snapshot_features": [
+        "setting_1",
+        "setting_2",
+        "s2",
+        "s3",
+        "s4",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s17",
+        "s20",
+        "s21"
+      ],
+      "sensor_cols_engineered": [
+        "s2",
+        "s3",
+        "s4",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s17",
+        "s20",
+        "s21"
+      ],
+      "rolling": "trailing mean/std, windows 5/10/20, min_periods=1",
+      "lags": [
+        1,
+        5,
+        10
+      ],
+      "trend": "delta x_t - x_{t-w}, w in 5/10/20",
+      "ewma_alpha": 0.1,
+      "early_cycle_rule": "rolling min_periods=1, std=0 until 2 points, lag falls back to engine first value (delta=0)",
+      "leakage_rule": "per-engine, causal only (cycle <= t); unit-tested"
+    },
+    "ablation_validation": {
+      "snapshot": {
+        "n_features": 17,
+        "rul_validation_rmse": 16.899,
+        "rul_validation_mae": 12.302,
+        "anomaly_validation": {
+          "precision": 0.8091,
+          "recall": 0.9774,
+          "f1": 0.8853,
+          "confusion_matrix": {
+            "tn": 2907,
+            "fp": 143,
+            "fn": 14,
+            "tp": 606
+          }
+        }
+      },
+      "rolling": {
+        "n_features": 107,
+        "rul_validation_rmse": 14.782,
+        "rul_validation_mae": 10.491,
+        "anomaly_validation": {
+          "precision": 0.7963,
+          "recall": 0.9645,
+          "f1": 0.8724,
+          "confusion_matrix": {
+            "tn": 2897,
+            "fp": 153,
+            "fn": 22,
+            "tp": 598
+          }
+        }
+      },
+      "full": {
+        "n_features": 212,
+        "rul_validation_rmse": 14.615,
+        "rul_validation_mae": 9.879,
+        "anomaly_validation": {
+          "precision": 0.7931,
+          "recall": 0.971,
+          "f1": 0.8731,
+          "confusion_matrix": {
+            "tn": 2893,
+            "fp": 157,
+            "fn": 18,
+            "tp": 602
+          }
+        }
+      }
+    },
+    "tuning": {
+      "method": "3-fold GroupKFold by engine within 80 train engines; validation engines and official test never used for tuning",
+      "feature_set": "full",
+      "hist_gradient_boosting": [
+        {
+          "params": {
+            "max_iter": 350,
+            "learning_rate": 0.03,
+            "max_depth": null,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 20,
+            "l2_regularization": 0.0,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.586,
+          "cv_rmse_std": 2.461
+        },
+        {
+          "params": {
+            "max_iter": 350,
+            "learning_rate": 0.05,
+            "max_depth": null,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 20,
+            "l2_regularization": 0.1,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.367,
+          "cv_rmse_std": 2.399
+        },
+        {
+          "params": {
+            "max_iter": 150,
+            "learning_rate": 0.08,
+            "max_depth": null,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 0.1,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.522,
+          "cv_rmse_std": 2.417
+        },
+        {
+          "params": {
+            "max_iter": 250,
+            "learning_rate": 0.05,
+            "max_depth": null,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 20,
+            "l2_regularization": 0.0,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.574,
+          "cv_rmse_std": 2.435
+        },
+        {
+          "params": {
+            "max_iter": 250,
+            "learning_rate": 0.05,
+            "max_depth": null,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 20,
+            "l2_regularization": 0.0,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.43,
+          "cv_rmse_std": 2.358
+        },
+        {
+          "params": {
+            "max_iter": 350,
+            "learning_rate": 0.08,
+            "max_depth": null,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 0.1,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.519,
+          "cv_rmse_std": 2.386
+        },
+        {
+          "params": {
+            "max_iter": 350,
+            "learning_rate": 0.05,
+            "max_depth": null,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 20,
+            "l2_regularization": 0.1,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.619,
+          "cv_rmse_std": 2.486
+        },
+        {
+          "params": {
+            "max_iter": 350,
+            "learning_rate": 0.03,
+            "max_depth": null,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 20,
+            "l2_regularization": 0.0,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.318,
+          "cv_rmse_std": 2.345
+        },
+        {
+          "params": {
+            "max_iter": 300,
+            "learning_rate": 0.05,
+            "max_depth": null,
+            "min_samples_leaf": 20,
+            "random_state": 42,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 0.0
+          },
+          "cv_rmse_mean": 17.564,
+          "cv_rmse_std": 2.444
+        }
+      ],
+      "random_forest": [
+        {
+          "params": {
+            "n_estimators": 150,
+            "max_depth": null,
+            "min_samples_leaf": 5,
+            "max_features": 0.5,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.866,
+          "cv_rmse_std": 2.344
+        },
+        {
+          "params": {
+            "n_estimators": 150,
+            "max_depth": 20,
+            "min_samples_leaf": 5,
+            "max_features": 0.5,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.875,
+          "cv_rmse_std": 2.334
+        },
+        {
+          "params": {
+            "n_estimators": 150,
+            "max_depth": null,
+            "min_samples_leaf": 2,
+            "max_features": 0.5,
+            "random_state": 42
+          },
+          "cv_rmse_mean": 17.914,
+          "cv_rmse_std": 2.284
+        }
+      ]
+    },
+    "chosen_rul_validation_pre_retrain": {
+      "model": "hist_gradient_boosting",
+      "params": {
+        "max_iter": 350,
+        "learning_rate": 0.03,
+        "max_depth": null,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "l2_regularization": 0.0,
+        "random_state": 42
+      },
+      "feature_set": "full",
+      "n_features": 212,
+      "validation_rmse": 14.363,
+      "validation_mae": 9.918
+    },
+    "top_permutation_features_validation": [
+      {
+        "feature": "s6_ewma",
+        "rmse_increase_when_shuffled": 3.575
+      },
+      {
+        "feature": "s4_rollmean5",
+        "rmse_increase_when_shuffled": 2.197
+      },
+      {
+        "feature": "s11_rollmean5",
+        "rmse_increase_when_shuffled": 2.132
+      },
+      {
+        "feature": "s9_rollmean5",
+        "rmse_increase_when_shuffled": 0.974
+      },
+      {
+        "feature": "s4_rollmean10",
+        "rmse_increase_when_shuffled": 0.86
+      },
+      {
+        "feature": "s2_rollmean10",
+        "rmse_increase_when_shuffled": 0.858
+      },
+      {
+        "feature": "s15_rollmean10",
+        "rmse_increase_when_shuffled": 0.785
+      },
+      {
+        "feature": "s15_rollmean5",
+        "rmse_increase_when_shuffled": 0.731
+      },
+      {
+        "feature": "s3_rollmean10",
+        "rmse_increase_when_shuffled": 0.66
+      },
+      {
+        "feature": "s21_rollmean10",
+        "rmse_increase_when_shuffled": 0.487
+      },
+      {
+        "feature": "s14_rollstd20",
+        "rmse_increase_when_shuffled": 0.346
+      },
+      {
+        "feature": "s21_rollmean5",
+        "rmse_increase_when_shuffled": 0.268
+      },
+      {
+        "feature": "s2_rollmean5",
+        "rmse_increase_when_shuffled": 0.254
+      },
+      {
+        "feature": "s9_rollmean10",
+        "rmse_increase_when_shuffled": 0.215
+      },
+      {
+        "feature": "s11_rollmean10",
+        "rmse_increase_when_shuffled": 0.206
+      }
+    ],
+    "anomaly_tuning_cv": [
+      {
+        "contamination": 0.01,
+        "threshold_percentile": 1.0,
+        "cv_f1_mean": 0.912,
+        "cv_f1_std": 0.0244
+      },
+      {
+        "contamination": 0.01,
+        "threshold_percentile": 2.5,
+        "cv_f1_mean": 0.8985,
+        "cv_f1_std": 0.0151
+      },
+      {
+        "contamination": 0.01,
+        "threshold_percentile": 5.0,
+        "cv_f1_mean": 0.8599,
+        "cv_f1_std": 0.0172
+      },
+      {
+        "contamination": 0.01,
+        "threshold_percentile": 10.0,
+        "cv_f1_mean": 0.7732,
+        "cv_f1_std": 0.0221
+      },
+      {
+        "contamination": 0.03,
+        "threshold_percentile": 1.0,
+        "cv_f1_mean": 0.912,
+        "cv_f1_std": 0.0244
+      },
+      {
+        "contamination": 0.03,
+        "threshold_percentile": 2.5,
+        "cv_f1_mean": 0.8985,
+        "cv_f1_std": 0.0151
+      },
+      {
+        "contamination": 0.03,
+        "threshold_percentile": 5.0,
+        "cv_f1_mean": 0.8599,
+        "cv_f1_std": 0.0172
+      },
+      {
+        "contamination": 0.03,
+        "threshold_percentile": 10.0,
+        "cv_f1_mean": 0.7732,
+        "cv_f1_std": 0.0221
+      },
+      {
+        "contamination": 0.05,
+        "threshold_percentile": 1.0,
+        "cv_f1_mean": 0.912,
+        "cv_f1_std": 0.0244
+      },
+      {
+        "contamination": 0.05,
+        "threshold_percentile": 2.5,
+        "cv_f1_mean": 0.8985,
+        "cv_f1_std": 0.0151
+      },
+      {
+        "contamination": 0.05,
+        "threshold_percentile": 5.0,
+        "cv_f1_mean": 0.8599,
+        "cv_f1_std": 0.0172
+      },
+      {
+        "contamination": 0.05,
+        "threshold_percentile": 10.0,
+        "cv_f1_mean": 0.7732,
+        "cv_f1_std": 0.0221
+      },
+      {
+        "contamination": 0.08,
+        "threshold_percentile": 1.0,
+        "cv_f1_mean": 0.912,
+        "cv_f1_std": 0.0244
+      },
+      {
+        "contamination": 0.08,
+        "threshold_percentile": 2.5,
+        "cv_f1_mean": 0.8985,
+        "cv_f1_std": 0.0151
+      },
+      {
+        "contamination": 0.08,
+        "threshold_percentile": 5.0,
+        "cv_f1_mean": 0.8599,
+        "cv_f1_std": 0.0172
+      },
+      {
+        "contamination": 0.08,
+        "threshold_percentile": 10.0,
+        "cv_f1_mean": 0.7732,
+        "cv_f1_std": 0.0221
+      }
+    ],
+    "anomaly_final_validation": {
+      "model": "IsolationForest(n_estimators=150, contamination=0.01)",
+      "threshold_percentile_of_healthy_train_scores": 1.0,
+      "feature_set": "full",
+      "validation": {
+        "precision": 0.9568,
+        "recall": 0.929,
+        "f1": 0.9427,
+        "confusion_matrix": {
+          "tn": 3024,
+          "fp": 26,
+          "fn": 44,
+          "tp": 576
+        }
+      }
+    },
+    "rul_official_test_last_cycle": {
+      "model": "hist_gradient_boosting",
+      "params": {
+        "max_iter": 350,
+        "learning_rate": 0.03,
+        "max_depth": null,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "l2_regularization": 0.0,
+        "random_state": 42
+      },
+      "feature_set": "full",
+      "trained_on": "all 100 run-to-failure engines (train+validation) with chosen config; validation metrics above are from the pre-retrain train-only model",
+      "engines": 100,
+      "rmse_cycles_vs_capped_rul": 14.974,
+      "mae_cycles_vs_capped_rul": 11.287,
+      "rmse_cycles_vs_uncapped_rul": 16.01,
+      "mae_cycles_vs_uncapped_rul": 12.357,
+      "nasa_score_vs_uncapped_rul": 425.05
+    },
+    "runtime_seconds": 1192.2
+  }
 }

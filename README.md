@@ -20,7 +20,7 @@ sensors and uses **AI anomaly detection** to flag faults before breakdown.
   (`2000 × (health/100)²` hours) — an estimate, **not** a trained regressor,
   and labelled as such in the API.
 
-## Phase 1 — Real-dataset ML evaluation (NASA C-MAPSS FD001)
+## Phase 1+2 — Real-dataset ML evaluation (NASA C-MAPSS FD001)
 
 Offline evaluation on the NASA C-MAPSS turbofan degradation benchmark
 (FD001: 100 train / 100 test engines). Split **by engine** (80 train /
@@ -28,11 +28,11 @@ Offline evaluation on the NASA C-MAPSS turbofan degradation benchmark
 Full methodology, EDA and limitations: [`ml/REPORT.md`](ml/REPORT.md);
 exact numbers: [`ml/metrics.json`](ml/metrics.json).
 
-| Task | Result |
-|---|---|
-| Anomaly detection (IsolationForest, healthy-only training, held-out engines) | Precision **0.796** · Recall **0.974** · F1 **0.876** |
-| RUL regression (HistGradientBoosting, official test FD001, 100 engines) | RMSE **17.24 cycles** · MAE **12.08 cycles** (vs capped RUL) |
-| RUL validation (per-cycle) | HGB RMSE 16.90 vs RandomForest 17.02 vs mean baseline 41.72 |
+| Task | Phase 1 (snapshot) | Phase 2 (rolling/lag/trend + tuning) |
+|---|---|---|
+| Anomaly detection (IsolationForest, healthy-only training, held-out engines) | P **0.796** · R **0.974** · F1 **0.876** | P **0.957** · R **0.929** · F1 **0.943** (stricter tuned threshold) |
+| RUL regression (HistGradientBoosting, official test FD001, 100 engines) | RMSE **17.24** · MAE **12.08** cycles | RMSE **14.97** · MAE **11.29** cycles (vs capped RUL) |
+| RUL validation (per-cycle, held-out engines) | RMSE 16.90 vs mean baseline 41.72 | RMSE **14.36** (ablation: snapshot 16.90 -> +rolling 14.78 -> full 14.62) |
 
 Dataset: A. Saxena and K. Goebel (2008), "Turbofan Engine Degradation
 Simulation Data Set", NASA Prognostics Data Repository, NASA Ames.
@@ -45,6 +45,7 @@ Reproduce:
 pip install -r ml/requirements.txt
 python ml/download_data.py
 python ml/phase1_cmapss.py
+python ml/phase2_cmapss.py   # rolling/lag/trend features + tuning
 python -m pytest ml/tests -q
 ```
 
