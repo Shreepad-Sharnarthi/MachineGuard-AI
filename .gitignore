@@ -59,3 +59,6 @@ Thumbs.db
 
 # Docker
 *.local
+
+# ML raw data (downloaded by ml/download_data.py, not redistributed)
+ml/data/

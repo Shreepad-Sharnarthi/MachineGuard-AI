@@ -20,6 +20,34 @@ sensors and uses **AI anomaly detection** to flag faults before breakdown.
   (`2000 × (health/100)²` hours) — an estimate, **not** a trained regressor,
   and labelled as such in the API.
 
+## Phase 1 — Real-dataset ML evaluation (NASA C-MAPSS FD001)
+
+Offline evaluation on the NASA C-MAPSS turbofan degradation benchmark
+(FD001: 100 train / 100 test engines). Split **by engine** (80 train /
+20 validation, seed 42), scaler fit on train only, RUL capped at 125.
+Full methodology, EDA and limitations: [`ml/REPORT.md`](ml/REPORT.md);
+exact numbers: [`ml/metrics.json`](ml/metrics.json).
+
+| Task | Result |
+|---|---|
+| Anomaly detection (IsolationForest, healthy-only training, held-out engines) | Precision **0.796** · Recall **0.974** · F1 **0.876** |
+| RUL regression (HistGradientBoosting, official test FD001, 100 engines) | RMSE **17.24 cycles** · MAE **12.08 cycles** (vs capped RUL) |
+| RUL validation (per-cycle) | HGB RMSE 16.90 vs RandomForest 17.02 vs mean baseline 41.72 |
+
+Dataset: A. Saxena and K. Goebel (2008), "Turbofan Engine Degradation
+Simulation Data Set", NASA Prognostics Data Repository, NASA Ames.
+C-MAPSS is a physics simulation, not field data. The live API above still
+serves the simulator demo with heuristic RUL — the C-MAPSS model is not
+wired into the API yet.
+
+Reproduce:
+```bash
+pip install -r ml/requirements.txt
+python ml/download_data.py
+python ml/phase1_cmapss.py
+python -m pytest ml/tests -q
+```
+
 ## API
 | Endpoint | Purpose |
 |---|---|
