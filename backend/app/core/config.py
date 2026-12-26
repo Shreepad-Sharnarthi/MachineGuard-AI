@@ -45,16 +45,34 @@ class Settings(BaseSettings):
 
     @property
     def async_database_url(self) -> str:
-        """Returns the primary asynchronous connection URL (using asyncpg)."""
+        """Async connection URL.
+
+        DATABASE_URL wins (postgres:// and postgresql:// are adapted to
+        asyncpg, sqlite:// to aiosqlite). Explicit POSTGRES_* settings
+        build a PostgreSQL URL. With neither, fall back to a local
+        SQLite file so the free-tier demo persists without a DB server.
+        """
         if self.DATABASE_URL:
-            # If standard postgresql:// was provided, adapt for asyncpg
-            if self.DATABASE_URL.startswith("postgresql://"):
-                return self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
-            return self.DATABASE_URL
-        return (
-            f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
-            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
-        )
+            url = self.DATABASE_URL
+            if url.startswith("postgres://"):
+                return "postgresql+asyncpg://" + url[len("postgres://"):]
+            if url.startswith("postgresql://"):
+                return "postgresql+asyncpg://" + url[len("postgresql://"):]
+            if url.startswith("sqlite://"):
+                return "sqlite+aiosqlite://" + url[len("sqlite://"):]
+            return url
+        if self.model_fields_set & {"POSTGRES_USER", "POSTGRES_PASSWORD",
+                                     "POSTGRES_HOST", "POSTGRES_PORT",
+                                     "POSTGRES_DB"}:
+            return (
+                f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
+                f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+            )
+        return "sqlite+aiosqlite:///./machineguard.db"
+
+    @property
+    def database_type(self) -> str:
+        return "postgresql" if "postgresql" in self.async_database_url else "sqlite"
 
     @property
     def sync_database_url(self) -> str:

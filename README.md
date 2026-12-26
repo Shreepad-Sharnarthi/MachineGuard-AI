@@ -3,8 +3,8 @@
 FastAPI + PostgreSQL + React platform that simulates industrial machine
 sensors and uses **AI anomaly detection** to flag faults before breakdown.
 
-> Status: MVP. Backend AI + API working with tests; frontend dashboard and
-> persistent DB models are the next step. Repository is private pending review.
+> Status: live demo + trained NASA C-MAPSS model served in the API +
+> database persistence (Phase 3). Repository is private pending review.
 
 ## AI model — how it works
 - **Sensor simulator** (`backend/app/services/simulator.py`): generates
@@ -36,9 +36,45 @@ exact numbers: [`ml/metrics.json`](ml/metrics.json).
 
 Dataset: A. Saxena and K. Goebel (2008), "Turbofan Engine Degradation
 Simulation Data Set", NASA Prognostics Data Repository, NASA Ames.
-C-MAPSS is a physics simulation, not field data. The live API above still
-serves the simulator demo with heuristic RUL — the C-MAPSS model is not
-wired into the API yet.
+C-MAPSS is a physics simulation, not field data.
+
+## Phase 3 — Trained model served in API + persistence
+
+The Phase 2 model is served by FastAPI, **separate from the simulator**:
+the simulator machines use 4 sensors + heuristic RUL, while the C-MAPSS
+model consumes turbofan history (3 settings + 21 sensors per cycle).
+It is never applied to simulator data.
+
+- **Model lifecycle:** the binary artifact is not committed. On startup
+  a background thread downloads FD001 (SHA-256 verified), builds the
+  exact 212 Phase 2 features, trains the exact chosen configs
+  (HGB `max_iter=350, lr=0.03, max_leaf_nodes=15, min_samples_leaf=20`;
+  IsolationForest 150 trees, contamination 0.01, 1st-percentile
+  threshold; scaler+RUL+anomaly fit on all 100 engines, matching the
+  final-model recipe behind the metrics above), and caches the artifact
+  to `MODEL_CACHE_DIR`. Measured cold start locally: ~20 s including
+  download; cached restart ~0.2 s. Health/simulator endpoints serve
+  immediately; ML predict returns `503` with status until ready.
+  `ML_AUTOTRAIN=0` disables startup training.
+- **Endpoints:** `GET /api/v1/ml/model-info` (version, status, config,
+  committed metrics), `GET /api/v1/ml/sample-engine` (held-out NASA
+  test engine + true RUL), `POST /api/v1/ml/predict-rul`
+  (`{engine_id, history:[{cycle, setting_1..3, s1..s21}]}` ->
+  predicted RUL cycles + anomaly flag/score).
+- **Persistence:** SQLAlchemy models `readings`, `predictions`,
+  `alerts` + Alembic migration `0001`. Simulator readings/alerts and
+  ML predictions are stored; readings/health/alerts endpoints read
+  from the DB (in-memory only as fallback if DB is down).
+  `DATABASE_URL` set -> PostgreSQL (asyncpg; `postgres://` normalized);
+  unset -> SQLite file fallback. `docker compose up` runs Postgres 16
+  wired to the backend. On Render, `render.yaml` declares a free
+  PostgreSQL (`machineguard-db`) + `DATABASE_URL` fromDatabase —
+  **one manual step:** sync the Blueprint in the Render dashboard once
+  to provision it on the existing services. Render free Postgres
+  expires ~30 days after creation; after expiry the API falls back to
+  ephemeral SQLite rather than crashing.
+- **Dashboard:** clearly-labelled NASA C-MAPSS panel (metrics, model
+  status, "Run sample NASA engine" -> predicted vs true RUL).
 
 Reproduce:
 ```bash
@@ -55,8 +91,12 @@ python -m pytest ml/tests -q
 | `POST /api/v1/machines/{id}/simulate` | Generate readings + AI predictions |
 | `POST /api/v1/machines/{id}/predict` | Score one reading |
 | `GET /api/v1/machines/{id}/health` | Latest health score + RUL estimate |
-| `GET /api/v1/machines/{id}/readings` | Reading history (in-memory MVP store) |
-| `GET /api/v1/ai/model-info` | Model details |
+| `GET /api/v1/machines/{id}/readings` | Reading history (database) |
+| `GET /api/v1/machines/{id}/alerts` | Stored anomaly alerts |
+| `GET /api/v1/ai/model-info` | Simulator model details |
+| `GET /api/v1/ml/model-info` | Trained C-MAPSS model status/config/metrics |
+| `GET /api/v1/ml/sample-engine` | Held-out NASA test engine + true RUL |
+| `POST /api/v1/ml/predict-rul` | Predict RUL cycles from engine history |
 | `WS /api/v1/ws/machines/{id}` | Stream 10 live scored readings |
 | `GET /api/v1/health`, `/health/database` | Service / DB health |
 
@@ -77,8 +117,9 @@ uvicorn app.main:app --port 8002 --reload
 ```bash
 cd backend && python -m pytest tests/ -q
 ```
-New AI/API tests: `tests/test_ai.py` (10) + `tests/test_api_machines.py` (8),
-plus existing health/database tests. Verified locally: 18/18 new tests pass.
+Backend suite: 40 tests (simulator AI/API, database, ML serving
+validation/status, persistence round-trip). ML suite: 15 tests
+(`python -m pytest ml/tests -q`).
 
 ## Stack
 Python · FastAPI · PostgreSQL · SQLAlchemy 2.0 (async) · Alembic ·
@@ -88,6 +129,7 @@ scikit-learn · React + Vite · Docker
 _Coming soon — add dashboard screenshot/GIF before making public._
 
 ## Roadmap
-- [ ] Persist readings/alerts in PostgreSQL models + Alembic migration
+- [x] Persist readings/alerts in PostgreSQL models + Alembic migration
+- [x] Serve trained C-MAPSS model in FastAPI + dashboard panel
 - [ ] React dashboard chart wired to WebSocket stream
 - [ ] Screenshots, CI, then make repository public

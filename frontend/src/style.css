@@ -28,3 +28,12 @@ h1{margin:0;font-size:30px;letter-spacing:-.5px}h1 span{background:linear-gradie
 .stack{margin-top:14px;color:#38bdf8;font-size:13px;font-weight:700}
 footer{text-align:center;color:#64748b;padding:24px 0 6px;font-size:14px}
 @media(max-width:900px){.machines,.charts,.bottom,.hero{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}h1{font-size:24px}}
+
+.cmapss{margin-top:14px}.badge2{background:#1e3a5f;color:#7dd3fc;border-radius:99px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.muted{color:#94a3b8}.warn{color:#fbbf24}
+.mlstats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+.mlstats div{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px}
+.mlstats span{color:#94a3b8;font-size:12px;display:block}.mlstats b{font-size:19px}
+.mlresult{margin-top:14px}.mlresult div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1e293b}
+.mlresult span{color:#94a3b8}
+@media(max-width:900px){.mlstats{grid-template-columns:1fr 1fr}}

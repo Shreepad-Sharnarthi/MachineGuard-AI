@@ -90,3 +90,18 @@ async def check_database_connection(timeout_seconds: float = 3.0) -> Tuple[bool,
         logger.warning(f"Database connectivity check failed: {sanitized_msg}")
         # Return high-level message without leaking driver internals
         return False, f"Database service unreachable: {type(exc).__name__}"
+
+
+async def init_db() -> bool:
+    """Create tables if missing (Alembic migration is the schema source
+    for managed Postgres; create_all keeps free-tier/SQLite zero-config).
+    Returns True when the DB is usable; never raises."""
+    try:
+        from app import models  # noqa: F401  (register tables on Base)
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        logger.info("Database ready (%s)", settings.database_type)
+        return True
+    except Exception as exc:
+        logger.warning("Database init failed: %s", sanitize_error_message(exc))
+        return False

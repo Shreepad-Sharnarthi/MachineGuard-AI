@@ -1,14 +1,34 @@
+# Render Blueprint: API (Docker) + dashboard (static) + PostgreSQL.
+# NOTE: pushing this file does not by itself create the database on an
+# existing dashboard-created service; sync the Blueprint in the Render
+# dashboard once to provision machineguard-db and wire DATABASE_URL.
+# Render free PostgreSQL expires ~30 days after creation; without
+# DATABASE_URL the API falls back to ephemeral SQLite and still serves.
+databases:
+  - name: machineguard-db
+    plan: free
+    databaseName: machineguard_db
+    user: machineguard
 services:
   - type: web
     name: machineguard-ai
     runtime: docker
     plan: free
     rootDir: backend
-    healthCheckPath: /docs
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: machineguard-db
+          property: connectionString
+      - key: ML_AUTOTRAIN
+        value: "1"
   - type: web
     name: machineguard-dashboard
     runtime: static
     rootDir: frontend
+    # tailwindcss/postcss/autoprefixer are pinned in frontend/package.json
+    # devDependencies (postcss.config.js needs them); no build-command hack.
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     routes:

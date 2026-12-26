@@ -31,7 +31,7 @@ async def database_health_check():
     Returns HTTP 200 if connected, or HTTP 503 if unreachable (with sanitized error details).
     """
     is_connected, error_msg = await check_database_connection(timeout_seconds=3.0)
-    db_type = "postgresql" if "postgresql" in settings.async_database_url else "sqlite"
+    db_type = settings.database_type
     now_iso = datetime.now(timezone.utc).isoformat()
 
     if is_connected:

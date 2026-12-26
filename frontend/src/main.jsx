@@ -17,6 +17,41 @@ function Chart({data,k,color}){
  <circle cx={pts.at(-1)[0]} cy={pts.at(-1)[1]} r="4" fill={color}/></svg>}
 function Gauge({v}){const r=80,c=2*Math.PI*r,off=c*(1-v/100);const col=v>=75?'#34d399':v>=55?'#fbbf24':'#f87171';
  return <div className="gauge"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r={r} className="track"/><circle cx="100" cy="100" r={r} fill="none" stroke={col} strokeWidth="14" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={off} transform="rotate(-90 100 100)"/></svg><div className="gaugeC"><b style={{color:col}}>{Math.round(v)}</b><span>HEALTH SCORE</span></div></div>}
+
+function CmapssPanel(){
+ const [info,setInfo]=useState(null),[res,setRes]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState('');
+ const refresh=()=>fetch(`${API}/api/v1/ml/model-info`).then(r=>r.json()).then(setInfo).catch(()=>setErr('API waking up — retry shortly'));
+ useEffect(()=>{refresh();const t=setInterval(refresh,15000);return()=>clearInterval(t)},[]);
+ const run=async()=>{setBusy(true);setErr('');setRes(null);try{
+   const sr=await fetch(`${API}/api/v1/ml/sample-engine`);
+   if(!sr.ok) throw new Error('Model still training on server — wait ~1 min and retry');
+   const sample=await sr.json();
+   const pr=await fetch(`${API}/api/v1/ml/predict-rul`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({engine_id:sample.engine_id,history:sample.history})});
+   if(!pr.ok) throw new Error('Prediction failed — model may still be training');
+   const pred=await pr.json();
+   setRes({sample,pred}); refresh();
+ }catch(e){setErr(e.message)} setBusy(false)};
+ const m=info?.metrics;
+ return <section className="card cmapss">
+  <div className="chead"><h3>✈️ NASA C-MAPSS Trained Model <span className="badge2">separate from simulator above</span></h3>
+  <span className={'pill '+(info?.status==='ready'?'on':'off')}>● {info?info.status:'connecting'}</span></div>
+  <p className="muted">Gradient-boosting RUL + Isolation Forest trained on NASA turbofan degradation data (21 sensors, 212 rolling/lag/trend features). The machines above are a 4-sensor simulator demo — this panel runs the real trained model on a held-out NASA test engine.</p>
+  {m&&<div className="mlstats">
+   <div><span>RUL RMSE (NASA test)</span><b>{m.rul_official_test_rmse_cycles} cycles</b></div>
+   <div><span>RUL MAE</span><b>{m.rul_official_test_mae_cycles} cycles</b></div>
+   <div><span>Anomaly F1</span><b>{m.anomaly_validation_f1}</b></div>
+   <div><span>Model</span><b>{info.model_version}</b></div>
+  </div>}
+  <div className="btns"><button className="btn primary" disabled={busy} onClick={run}>{busy?'Running model…':'▶ Run sample NASA engine'}</button></div>
+  {err&&<p className="warn">⚠️ {err}</p>}
+  {res&&<div className="mlresult">
+   <div><span>Engine</span><b>{res.sample.engine_id} · {res.pred.cycles_used} cycles</b></div>
+   <div><span>Predicted RUL</span><b>{res.pred.predicted_rul_cycles} cycles</b></div>
+   <div><span>True RUL (NASA)</span><b>{res.sample.true_rul_cycles} cycles</b></div>
+   <div><span>Anomaly</span><b>{res.pred.is_anomaly?'🔴 Yes':'🟢 No'} (score {res.pred.anomaly_score})</b></div>
+  </div>}
+ </section>}
+
 function App(){
  const [mid,setMid]=useState('machine-1'),[rows,setRows]=useState([]),[model,setModel]=useState(null),[online,setOnline]=useState(null),[busy,setBusy]=useState(false),[live,setLive]=useState(true),[msg,setMsg]=useState('');
  const load=async(id=mid,rate=0.05,count=60)=>{setBusy(true);try{
@@ -53,13 +88,14 @@ function App(){
   <section className="bottom">
    <div className="card"><h3>🚨 Anomaly Alerts <span className="badge">{anomalies.length}</span></h3>
     {anomalies.length?anomalies.slice(-6).reverse().map((a,i)=><div className="alert" key={i}><span>🔴</span><div><b>Anomaly detected</b><small>{new Date(a.timestamp).toLocaleTimeString()} · Temp {a.temperature_c}°C · Vib {a.vibration_mm_s} mm/s · Health {a.health_score}</small></div><span className="score">{a.anomaly_score}</span></div>):<p className="ok">✅ No anomalies in current window. Machine healthy.</p>}</div>
-   <div className="card"><h3>🧠 AI Model</h3>{model?<div className="model">
+   <div className="card"><h3>🧠 Simulator AI Model</h3>{model?<div className="model">
      <div><span>Algorithm</span><b>{model.model}</b></div><div><span>Library</span><b>{model.library}</b></div>
      <div><span>Trees</span><b>{model.n_estimators}</b></div><div><span>Contamination</span><b>{model.contamination}</b></div>
      <div><span>Training readings</span><b>{model.training_readings}</b></div><div><span>Features</span><b>{model.features?.join(', ')}</b></div>
      <p>{model.rul}</p></div>:<p>Loading model info…</p>}
      <div className="stack">FastAPI · PostgreSQL · scikit-learn · React · Docker · Render</div></div>
   </section>
+  <CmapssPanel/>
   <footer>Built by <b>Shreepad Sharnarthi</b> · Python Backend Developer · <a href="https://github.com/Shreepad-Sharnarthi" target="_blank">GitHub</a> · <a href="https://linkedin.com/in/shreepadsharnarthi" target="_blank">LinkedIn</a> · Live telemetry refreshes every 20s</footer>
  </div>}
 createRoot(document.getElementById('root')).render(<App/>);
