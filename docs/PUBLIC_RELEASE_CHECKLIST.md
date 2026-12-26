@@ -9,7 +9,9 @@ explicit approval.
       placeholders and test fixtures — see Phase 4 report)
 - [x] `.gitignore` covers `.env`, ML data, model artifacts, databases
 - [x] `.env.example` contains placeholders only
-- [x] CI workflow (backend tests, ML tests, frontend build)
+- [x] CI workflow written + validated locally (backend tests, ML tests,
+      frontend build) at local `.github/workflows/ci.yml` — upload pending:
+      the GitHub App integration lacks `workflows` permission (403 on push)
 - [x] Real dashboard screenshots captured locally (`docs/screenshots/`:
       dashboard-normal.png, dashboard-fault-injected.png, cmapss-panel.png)
       — binary upload pending, see manual steps
@@ -23,16 +25,19 @@ explicit approval.
    Proposed: `MachineGuard-AI` (no repo with that name under the account as
    of 2026-12-26). GitHub redirects old URLs, but Render services connected
    to the repo may need reconnecting/redeploy verification after a rename.
-2. **Upload screenshots + embed:** add the three PNGs from local
+2. **Upload CI workflow:** create `.github/workflows/ci.yml` in GitHub web
+   UI (paste local file) or grant the app workflows permission and re-push;
+   confirm Actions run green, then add CI badge to README.
+3. **Upload screenshots + embed:** add the three PNGs from local
    `docs/screenshots/` (GitHub web upload or `git add`), then replace the
    Screenshots note in README with image embeds.
-3. **Flip visibility:** Settings → General → Danger Zone → Change visibility
+4. **Flip visibility:** Settings → General → Danger Zone → Change visibility
    → Public. Review the final README/screenshots first.
-4. **Repo metadata:** set description and topics (proposal in Phase 4 report).
-5. **After public:** update portfolio/resume/LinkedIn links to the repo,
+5. **Repo metadata:** set description and topics (proposal in Phase 4 report).
+6. **After public:** update portfolio/resume/LinkedIn links to the repo,
    confirm CI badge goes green on the public repo, re-check live demo +
    API health after any rename/reconnect.
-6. **GitHub profile sidebar:** verify LinkedIn URL and timezone in Settings
+7. **GitHub profile sidebar:** verify LinkedIn URL and timezone in Settings
    (separate from this repo).
 
 ## Known limitations to keep honest after going public
